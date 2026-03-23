@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IASiOPS Dashboard - Puerto Carreño, Vichada</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; }
+        h1 { color: #333; text-align: center; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .section { background: white; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { border: 1px solid #ddd; padding: 15px; border-radius: 5px; }
+        .status { padding: 5px 10px; border-radius: 3px; color: white; }
+        .operational { background-color: green; }
+        .warning { background-color: orange; }
+        .critical { background-color: red; }
+        .plant-layout { text-align: center; margin: 20px 0; }
+        .sensor { display: inline-block; margin: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; background: #e9e9e9; }
+        .turbine { background: #cce7ff; }
+        .solar { background: #fff2cc; }
+        .iasi-data { background: #d4edda; }
+        #refresh { margin-top: 20px; padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>IASiOPS - Sistema Operacional Adaptativo IA</h1>
+        <h2>Planta Híbrida - Puerto Carreño, Vichada</h2>
+
+        <div class="section">
+            <h3>Estado del Sistema</h3>
+            <div id="system-status">Cargando...</div>
+        </div>
+
+        <div class="section">
+            <h3>Layout de la Planta</h3>
+            <div class="plant-layout">
+                <div class="sensor turbine" id="turbina1">🏭 Turbina 1<br><span id="temp1">--°C</span></div>
+                <div class="sensor turbine" id="turbina2">🏭 Turbina 2<br><span id="temp2">--°C</span></div>
+                <div class="sensor solar" id="panel1">☀️ Panel Solar 1<br><span id="eff1">--%</span></div>
+                <div class="sensor solar" id="panel2">☀️ Panel Solar 2<br><span id="eff2">--%</span></div>
+                <div class="sensor iasi-data">🛰️ IASi - Datos Satelitales<br><span id="satellite">--</span></div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="section">
+                <h3>Métricas Generales</h3>
+                <div id="metrics">Cargando...</div>
+            </div>
+            <div class="section">
+                <h3>Alertas de Riesgo</h3>
+                <div id="alerts">Cargando...</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Últimos Eventos</h3>
+            <div id="events">Cargando...</div>
+        </div>
+
+        <button id="refresh">Actualizar Datos</button>
+    </div>
+
+    <script>
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/api/dashboard');
+                const data = await response.json();
+
+                // System status
+                document.getElementById('system-status').innerHTML = `
+                    <span class="status operational">${data.system_status.toUpperCase()}</span>
+                    <p>Total datos ingeridos: ${data.total_ingested}</p>
+                    <p>Temperatura promedio: ${data.average_temperature.toFixed(1)}°C</p>
+                `;
+
+                // Metrics
+                document.getElementById('metrics').innerHTML = `
+                    <p>Alertas de alto riesgo: ${data.high_risk_alerts}</p>
+                    <p>Datos procesados: ${data.total_ingested}</p>
+                `;
+
+                // Alerts
+                const alertsHtml = data.last_10_events.filter(e => e.risk === 'high').map(e => 
+                    `<div class="card">
+                        <strong>Alerta Alta: ${e.sensor_id}</strong><br>
+                        Temp: ${e.temperature}°C | Recomendación: ${e.recommendation}
+                    </div>`
+                ).join('');
+                document.getElementById('alerts').innerHTML = alertsHtml || 'Sin alertas activas';
+
+                // Events
+                const eventsHtml = data.last_10_events.slice(-5).map(e => 
+                    `<div class="card">
+                        ${e.timestamp} - ${e.sensor_id}: Riesgo ${e.risk}, Temp ${e.temperature}°C
+                    </div>`
+                ).join('');
+                document.getElementById('events').innerHTML = eventsHtml || 'Sin eventos recientes';
+
+                // Simulate sensor data (from last events)
+                const lastEvents = data.last_10_events;
+                if (lastEvents.length > 0) {
+                    const latest = lastEvents[lastEvents.length - 1];
+                    if (latest.sensor_id === 'turbina1') {
+                        document.getElementById('temp1').textContent = latest.temperature + '°C';
+                    } else if (latest.sensor_id === 'turbina2') {
+                        document.getElementById('temp2').textContent = latest.temperature + '°C';
+                    } else if (latest.sensor_id === 'panel1') {
+                        document.getElementById('eff1').textContent = latest.efficiency + '%';
+                    } else if (latest.sensor_id === 'panel2') {
+                        document.getElementById('eff2').textContent = latest.efficiency + '%';
+                    }
+                }
+
+                // IASi satellite simulation
+                document.getElementById('satellite').textContent = 'Sentinel 1/2 - SAR Interferometría';
+
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        document.getElementById('refresh').addEventListener('click', loadDashboard);
+        loadDashboard(); // Load on page load
+    </script>
+</body>
+</html>
