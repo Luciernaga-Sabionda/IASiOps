@@ -1,0 +1,15 @@
+{
+  "telemetry_contract": {
+    "fields": ["timestamp", "sensor_id", "value", "unit"],
+    "validation_rules": {
+      "timestamp": "ISO8601",
+      "value": "numeric"
+    }
+  },
+  "event_contract": {
+    "fields": ["event_id", "type", "severity", "message"],
+    "validation_rules": {
+      "severity": ["low", "medium", "high"]
+    }
+  }
+}

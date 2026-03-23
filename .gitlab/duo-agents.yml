@@ -1,0 +1,14 @@
+agents:
+  - name: iasi_risk_detector
+    description: Detects risks in real-time using PRM/GPR rules
+    triggers:
+      - event: merge_request
+        action: analyze_risk
+    code: brain_prm_gpr/cells/agent_risk_detector.py
+
+  - name: iasi_observability_exporter
+    description: Exports metrics to Datadog and updates dashboards
+    triggers:
+      - event: pipeline_success
+        action: export_metrics
+    code: skin_observability/cells/datadog_exporter.py

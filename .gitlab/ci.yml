@@ -1,0 +1,25 @@
+stages:
+  - test
+  - build
+  - deploy
+
+test:
+  stage: test
+  script:
+    - python -m pytest tests/
+  only:
+    - main
+
+build:
+  stage: build
+  script:
+    - docker build -t iasiops .
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploy to staging"
+  only:
+    - main
